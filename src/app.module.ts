@@ -4,7 +4,6 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { FoodModule } from './food/food.module';
 import { LaundryModule } from './laundry/laundry.module';
 import { HairModule } from './hair/hair.module';
-import { GreenModule } from './green/green.module';
 import { UsersModule } from './users/users.module';
 import { OrdersModule } from './orders/orders.module';
 
@@ -21,7 +20,7 @@ import { OrdersModule } from './orders/orders.module';
     FoodModule,
     LaundryModule,
     HairModule,
-    GreenModule,
+    
     UsersModule,
     OrdersModule
   ],
