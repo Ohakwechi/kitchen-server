@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   NotFoundException,
   HttpCode,
   HttpStatus,
@@ -19,7 +20,6 @@ import { Food } from './schemas/food.schema';
 export class FoodController {
   constructor(private readonly foodService: FoodService) {}
 
-  // for seeding database
   @Post('bulk')
   async createBulk(@Body() createFoodDtos: CreateFoodDto[]): Promise<Food[]> {
     return this.foodService.insertMany(createFoodDtos);
@@ -31,8 +31,11 @@ export class FoodController {
   }
 
   @Get()
-  async findAll(): Promise<Food[]> {
-    return this.foodService.findAll();
+  async findAll(
+    @Query('vendor') vendor?: string,
+    @Query('category') category?: string,
+  ): Promise<Food[]> {
+    return this.foodService.findAll({ vendor, category });
   }
 
   @Get(':id')

@@ -5,6 +5,9 @@ export type FoodDocument = HydratedDocument<Food>;
 
 @Schema({ timestamps: true })
 export class Food {
+  @Prop({ required: true, default: 'global-taste', index: true })
+  vendorSlug!: string;
+
   @Prop({ required: true })
   name!: string;
 
@@ -13,6 +16,12 @@ export class Food {
 
   @Prop({ required: true })
   price!: number;
+
+  @Prop({ required: true, default: 0 })
+  packagingFee!: number;
+
+  @Prop({ required: true, default: false })
+  isCombo!: boolean;
 
   @Prop({ required: true })
   description!: string;

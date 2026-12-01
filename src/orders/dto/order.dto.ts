@@ -1,8 +1,9 @@
+import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
   IsEmail,
-  IsEnum,
+  IsIn,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -10,37 +11,124 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { Type } from 'class-transformer';
 
 export class OrderItemDto {
+  @IsNotEmpty()
   @IsString()
-  @IsNotEmpty({ message: 'Item name is required' })
   name!: string;
 
   @IsNumber()
-  @Min(1, { message: 'Quantity must be at least 1' })
+  @Min(1)
   quantity!: number;
 
   @IsNumber()
-  @Min(0, { message: 'Unit price cannot be negative' })
+  @Min(0)
   unitPrice!: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  packagingFee?: number;
+}
+
+export class CreateDirectOrderDto {
+  @IsNotEmpty()
+  @IsString()
+  vendorId!: string;
+
+  @IsNotEmpty()
+  @IsString()
+  vendorName!: string;
+
+  @IsOptional()
+  @IsString()
+  category?: string;
+
+  @IsOptional()
+  @IsIn(['delivery', 'pickup'])
+  orderType?: 'delivery' | 'pickup';
+
+  @IsNotEmpty()
+  @IsString()
+  requesterName!: string;
+
+  @IsNotEmpty()
+  @IsString()
+  requesterPhone!: string;
+
+  @IsNotEmpty()
+  @IsString()
+  deliveryLocation!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemDto)
+  items!: OrderItemDto[];
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  foodSubtotal?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  packagingTotal?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  deliveryFee?: number;
+
+  @IsNumber()
+  @Min(1)
+  totalAmount!: number;
+
+  @IsOptional()
+  @IsString()
+  notes?: string;
+
+  @IsOptional()
+  @IsString()
+  receiptUrl?: string;
+
+  @IsOptional()
+  @IsIn(['PAATEE_WALLET', 'OPAY_TRANSFER', 'BANK_TRANSFER'])
+  paymentMethod?: 'PAATEE_WALLET' | 'OPAY_TRANSFER' | 'BANK_TRANSFER';
+
+  @IsOptional()
+  @IsString()
+  transferReference?: string;
+}
+
+export class UpdateOrderStatusDto {
+  @IsNotEmpty()
+  @IsIn([
+    'PAID',
+    'ACCEPTED_BY_VENDOR',
+    'OUT_FOR_DELIVERY',
+    'DELIVERED',
+    'CANCELLED',
+  ])
+  status!: string;
 }
 
 export class CreateSharedOrderDto {
-  @IsString()
   @IsNotEmpty()
+  @IsString()
   vendorId!: string;
 
-  @IsString()
   @IsNotEmpty()
+  @IsString()
   vendorName!: string;
 
-  @IsString()
   @IsNotEmpty()
+  @IsString()
   category!: string;
 
   @IsArray()
-  @ArrayMinSize(1, { message: 'Cart cannot be empty' })
+  @ArrayMinSize(1)
   @ValidateNested({ each: true })
   @Type(() => OrderItemDto)
   items!: OrderItemDto[];
@@ -49,28 +137,29 @@ export class CreateSharedOrderDto {
   @Min(1)
   totalAmount!: number;
 
-  @IsString()
   @IsNotEmpty()
+  @IsString()
   deliveryLocation!: string;
 }
 
 export class PaySharedOrderDto {
-  @IsEnum(['PAATEE_WALLET', 'OPAY_TRANSFER'])
+  @IsNotEmpty()
+  @IsIn(['PAATEE_WALLET', 'OPAY_TRANSFER'])
   paymentMethod!: 'PAATEE_WALLET' | 'OPAY_TRANSFER';
 
+  @IsNotEmpty()
   @IsString()
-  @IsNotEmpty({ message: 'Your name is required for the receipt' })
   payerName!: string;
 
+  @IsNotEmpty()
   @IsString()
-  @IsNotEmpty({ message: 'Your WhatsApp number is required' })
   payerPhone!: string;
 
-  @IsEmail({}, { message: 'Valid email is required' })
   @IsOptional()
+  @IsEmail()
   payerEmail?: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
   transferReference?: string;
 }
